@@ -108,6 +108,14 @@
 		transform: scale(1.025);
 	}
 
+	.project-card {
+		transition: transform 300ms var(--ease-out);
+	}
+
+	.project-card:hover {
+		transform: translateY(-4px);
+	}
+
 	.project-copy {
 		padding-top: 0.9rem;
 	}
@@ -133,6 +141,7 @@
 			gap: 2.5rem;
 		}
 
+		.project-card:hover,
 		.project-card:hover .project-video {
 			transform: none;
 		}
@@ -140,10 +149,11 @@
 
 	@media (prefers-reduced-motion: reduce) {
 		.project-video,
-		.button::after {
+		.project-card {
 			transition: none;
 		}
 
+		.project-card:hover,
 		.project-card:hover .project-video {
 			transform: none;
 		}

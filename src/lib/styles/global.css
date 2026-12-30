@@ -97,8 +97,13 @@
 
 html {
 	-webkit-text-size-adjust: 100%;
+	scroll-behavior: smooth;
 	/* Keep jump links (like /about#contact) from hiding under the sticky header */
 	scroll-padding-top: 7rem;
+}
+
+:root {
+	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Easy read: bigger text and more space. Turned on with the button in the header. */
@@ -200,6 +205,13 @@ a {
 	text-underline-offset: 0.2em;
 }
 
+a {
+	transition:
+		color 180ms var(--ease-out),
+		text-decoration-color 180ms var(--ease-out),
+		transform 180ms var(--ease-out);
+}
+
 a:hover {
 	text-decoration-thickness: 2px;
 }
@@ -244,6 +256,21 @@ main {
 	margin: 0 auto;
 	padding: 3rem var(--gutter) 4rem;
 	min-height: 60vh;
+}
+
+.page-enter {
+	animation: page-enter 520ms var(--ease-out) both;
+}
+
+@keyframes page-enter {
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
 }
 
 /* Logo: BEIT on one line, KULTUR in italic on the next */
@@ -306,7 +333,12 @@ main {
 	background-position: center;
 	background-repeat: no-repeat;
 	background-size: 1.25rem;
-	transition: transform 180ms ease;
+	transition:
+		width 220ms var(--ease-out),
+		flex-basis 220ms var(--ease-out),
+		margin 220ms var(--ease-out),
+		transform 220ms var(--ease-out),
+		opacity 180ms var(--ease-out);
 }
 
 button {
@@ -441,6 +473,32 @@ input[type='radio'] {
 	accent-color: var(--text);
 }
 
+@media (hover: hover) and (pointer: fine) {
+	.button::after {
+		width: 0;
+		flex-basis: 0;
+		margin-left: -0.25rem;
+		opacity: 0;
+	}
+
+	.button:hover::after,
+	.button:focus-visible::after {
+		width: 2.5rem;
+		flex-basis: 2.5rem;
+		margin-left: 0;
+		opacity: 1;
+		transform: translate(2px, -2px);
+	}
+}
+
+@media (hover: none), (pointer: coarse) {
+	.button::after {
+		width: 2.5rem;
+		flex-basis: 2.5rem;
+		opacity: 1;
+	}
+}
+
 @media (max-width: 600px) {
 	.logo {
 		font-size: 1.75rem;
@@ -509,6 +567,13 @@ input[type='radio'] {
 	overflow: hidden;
 	clip: rect(0 0 0 0);
 	white-space: nowrap;
+}
+
+html.raindrop-cursor-active,
+html.raindrop-cursor-active *,
+html.raindrop-cursor-active *::before,
+html.raindrop-cursor-active *::after {
+	cursor: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

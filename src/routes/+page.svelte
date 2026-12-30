@@ -388,6 +388,25 @@
 		min-height: 44px;
 		text-decoration: underline;
 		text-decoration-thickness: 1px;
+		transition:
+			opacity 220ms var(--ease-out),
+			transform 220ms var(--ease-out);
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.work-card .view-work,
+		.event-card .view-work {
+			opacity: 0;
+			transform: translateY(6px);
+		}
+
+		.work-card a:hover .view-work,
+		.work-card a:focus-visible .view-work,
+		.event-card a:hover .view-work,
+		.event-card a:focus-visible .view-work {
+			opacity: 1;
+			transform: translateY(0);
+		}
 	}
 
 	.news {
