@@ -5,7 +5,6 @@
 	let autoplayVideo = $state(false);
 
 	onMount(() => {
-		document.body.classList.add('page-background-active');
 		const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 		const projectVideos = document.querySelectorAll('.project-video');
 		const updateVideoPlayback = () => {
@@ -26,7 +25,6 @@
 
 		return () => {
 			motionPreference.removeEventListener('change', updateVideoPlayback);
-			document.body.classList.remove('page-background-active');
 			projectVideos.forEach((video) => video.pause());
 		};
 	});
@@ -37,10 +35,6 @@
 </svelte:head>
 
 <div class="projects-page">
-	<div class="page-background" aria-hidden="true">
-		<img class="background-image" src="/images/projects-background-poster.jpg" alt="" />
-	</div>
-
 	<h1>Our projects</h1>
 	<p class="intro">
 		Projects that give artists from the global majority space to show their work in music, poetry
@@ -49,23 +43,25 @@
 
 	<ul class="grid projects">
 		{#each projects as project}
-			<li class="card">
-				<video
-					class="project-video"
-					autoplay={autoplayVideo}
-					controls
-					muted
-					loop
-					playsinline
-					preload="none"
-					style:aspect-ratio={project.videoRatio}
-					poster="/images/{project.poster}"
-					aria-label="Video for {project.title}"
-				>
-					<source src="/videos/projects/{project.video}" type="video/mp4" />
-					Your browser does not support video playback.
-				</video>
-				<div class="card-body">
+			<li class="project-card">
+				<div class="project-media">
+					<video
+						class="project-video"
+						autoplay={autoplayVideo}
+						controls
+						muted
+						loop
+						playsinline
+						preload="none"
+						style:aspect-ratio={project.videoRatio}
+						poster="/images/{project.poster}"
+						aria-label="Video for {project.title}"
+					>
+						<source src="/videos/projects/{project.video}" type="video/mp4" />
+						Your browser does not support video playback.
+					</video>
+				</div>
+				<div class="project-copy">
 					<p class="muted">{project.year} · {project.artForm}</p>
 					<h2>{project.title}</h2>
 					<p>{project.description}</p>
@@ -85,36 +81,19 @@
 		isolation: isolate;
 	}
 
-	.page-background {
-		position: fixed;
-		z-index: -1;
-		inset: 0;
-		width: 100vw;
-		height: 100vh;
-		overflow: hidden;
-		background: var(--bg);
-		pointer-events: none;
-	}
-
-	.page-background::after {
-		position: absolute;
-		inset: 0;
-		background: rgba(250, 248, 242, 0.5);
-		content: '';
-	}
-
-	.background-image {
-		position: fixed;
-		inset: 0;
-		display: block;
-		width: 100vw;
-		height: 100vh;
-		object-fit: cover;
-		object-position: center;
-	}
-
 	.projects {
-		margin-top: 2rem;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 3.5rem 1.5rem;
+		margin-top: 2.5rem;
+	}
+
+	.project-card {
+		min-width: 0;
+	}
+
+	.project-media {
+		overflow: hidden;
+		background: var(--chrome);
 	}
 
 	.project-video {
@@ -122,6 +101,19 @@
 		width: 100%;
 		background: var(--chrome);
 		object-fit: cover;
+		transition: transform 300ms ease;
+	}
+
+	.project-card:hover .project-video {
+		transform: scale(1.025);
+	}
+
+	.project-copy {
+		padding-top: 0.9rem;
+	}
+
+	.project-copy > :last-child {
+		margin-bottom: 0;
 	}
 
 	h2 {
@@ -129,7 +121,32 @@
 	}
 
 	.muted {
-		margin-bottom: 0.5rem;
+		margin-bottom: 0.35rem;
+		font-size: 0.875rem;
+		font-weight: 800;
+		text-transform: uppercase;
+	}
+
+	@media (max-width: 800px) {
+		.projects {
+			grid-template-columns: 1fr;
+			gap: 2.5rem;
+		}
+
+		.project-card:hover .project-video {
+			transform: none;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.project-video,
+		.button::after {
+			transition: none;
+		}
+
+		.project-card:hover .project-video {
+			transform: none;
+		}
 	}
 
 	.end {

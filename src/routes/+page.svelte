@@ -220,6 +220,8 @@
 	.big-logo {
 		display: flex;
 		flex-direction: column;
+		font-family: var(--font-brand);
+		font-weight: 900;
 		font-size: clamp(2.8rem, 15vw, 9rem);
 		line-height: 0.9;
 		margin-bottom: 0.25rem;
@@ -333,8 +335,8 @@
 	}
 
 	.event-grid {
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 1.5rem;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 3.5rem 1.5rem;
 	}
 
 	.work-card a,
@@ -374,9 +376,9 @@
 
 	.work-copy p,
 	.event-copy p {
-		margin-bottom: 0.5rem;
+		margin-bottom: 0.35rem;
 		font-size: 0.875rem;
-		font-weight: 700;
+		font-weight: 800;
 		text-transform: uppercase;
 	}
 

@@ -31,6 +31,22 @@
 	src: url('/fonts/texgyreadventor-bolditalic.otf') format('opentype');
 }
 
+@font-face {
+	font-family: 'LEMON MILK';
+	font-weight: 300;
+	font-style: normal;
+	font-display: swap;
+	src: url('/fonts/LEMONMILK-Light.otf') format('opentype');
+}
+
+@font-face {
+	font-family: 'LEMON MILK';
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+	src: url('/fonts/LEMONMILK-Regular.otf') format('opentype');
+}
+
 :root {
 	--bg: #faf8f2;
 	--text: #1a1a1a;
@@ -48,8 +64,9 @@
 	--grey: var(--card-border);
 	--light-grey: var(--box);
 
-	--font: 'TeX Gyre Adventor', Helvetica, Arial, sans-serif;
-	--font-heading: var(--font);
+	--font: 'LEMON MILK', 'TeX Gyre Adventor', Helvetica, Arial, sans-serif;
+	--font-heading: 'LEMON MILK', 'TeX Gyre Adventor', Helvetica, Arial, sans-serif;
+	--font-button: 'LEMON MILK', 'TeX Gyre Adventor', Helvetica, Arial, sans-serif;
 	--font-brand: 'Archivo', Helvetica, Arial, sans-serif;
 	--max-width: 1120px;
 	--gutter: 24px;
@@ -94,6 +111,7 @@ body {
 	background: var(--bg);
 	color: var(--text);
 	font-family: var(--font);
+	font-weight: 300;
 	font-size: 1.125rem; /* 18px */
 	line-height: 1.6;
 	text-align: left;
@@ -118,28 +136,30 @@ h1,
 h2,
 h3 {
 	font-family: var(--font-heading);
+	font-weight: 400;
 	text-align: left;
 }
 
 .logo {
-	font-family: var(--font-brand);
+	font-family: 'Archivo', Helvetica, Arial, sans-serif;
 }
 
 .button {
-	font-family: var(--font);
+	font-family: var(--font-button);
+	font-weight: 400;
 }
 
 h1,
 h2,
 h3 {
-	font-weight: 800;
+	font-weight: 400;
 	line-height: 1.15;
 	margin: 0 0 1rem;
 }
 
 h1 {
 	font-size: 3.5rem; /* 56px */
-	font-weight: 900;
+	font-weight: 400;
 }
 
 h2 {
@@ -224,6 +244,7 @@ main {
 	justify-content: center;
 	min-height: 44px;
 	color: inherit;
+	font-family: var(--font-brand);
 	font-weight: 900;
 	font-size: 2.25rem;
 	line-height: 0.95;
@@ -231,20 +252,23 @@ main {
 	text-decoration: none;
 }
 
-.big-logo {
+.big-logo,
+.big-logo span {
 	font-family: var(--font-brand);
+	font-weight: 900;
 }
 
-.logo span:last-child {
+.logo span:last-child,
+.big-logo span:last-child {
 	font-style: italic;
 }
 
-/* Buttons use two off-white shades; Donate keeps a neon arrow tile. */
+/* Modern, restrained buttons with one compact arrow tile. */
 .button {
 	display: inline-flex;
 	align-items: center;
 	justify-content: space-between;
-	gap: 0.75rem;
+	gap: 1.25rem;
 	min-height: 52px;
 	background: var(--bg);
 	color: var(--text);
@@ -253,9 +277,9 @@ main {
 	font-size: 1.125rem;
 	line-height: 1.2;
 	text-decoration: none;
-	padding: 0.25rem 0.4rem 0.25rem 1.25rem;
+	padding: 0.35rem 0.35rem 0.35rem 1.25rem;
 	border: 1px solid var(--text);
-	border-radius: 12px;
+	border-radius: 6px;
 	cursor: pointer;
 }
 
@@ -264,15 +288,16 @@ main {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	flex: 0 0 2.25rem;
-	width: 2.25rem;
-	height: 2.25rem;
-	border-radius: 8px;
-	background-color: var(--box);
-	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a1a1a' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M7 7h10v10'/%3E%3C/svg%3E");
+	flex: 0 0 2.5rem;
+	width: 2.5rem;
+	height: 2.5rem;
+	border-radius: 4px;
+	background-color: var(--text);
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FAF8F2' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M7 7h10v10'/%3E%3C/svg%3E");
 	background-position: center;
 	background-repeat: no-repeat;
 	background-size: 1.25rem;
+	transition: transform 180ms ease;
 }
 
 button {
@@ -284,10 +309,10 @@ button {
 }
 
 .button:hover::after {
-	filter: brightness(0.96);
+	transform: translate(2px, -2px);
 }
 
-/* Keep the button variants off-white too. */
+/* Keep button variants quiet and consistent. */
 .button-second,
 .button-outline,
 .button-dark {
@@ -296,18 +321,25 @@ button {
 }
 
 .button.donate {
-	background: var(--bg);
+	background: var(--lime);
 }
 
 .button.donate::after {
-	background-color: var(--lime);
+	background-color: var(--text);
 }
 
 .button[aria-pressed='true'] {
 	border-width: 3px;
 }
 
-/* Small dates and info */
+/* Small dates and supporting text use the Light face. */
+.muted,
+.intro,
+.tagline,
+.eyebrow {
+	font-weight: 300;
+}
+
 .muted {
 	color: var(--muted);
 }
@@ -401,7 +433,7 @@ input[type='radio'] {
 	margin-top: 4rem;
 }
 
-/* Cards in rows of 3. One column on small screens. */
+/* Editorial media grids. */
 .grid {
 	display: grid;
 	grid-template-columns: repeat(3, 1fr);
