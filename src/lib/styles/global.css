@@ -47,6 +47,14 @@
 	src: url('/fonts/LEMONMILK-Regular.otf') format('opentype');
 }
 
+@font-face {
+	font-family: 'Altone';
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+	src: url('/fonts/Altone-Trial-Regular.ttf') format('truetype');
+}
+
 :root {
 	--bg: #faf8f2;
 	--text: #1a1a1a;
@@ -67,6 +75,7 @@
 	--font: 'LEMON MILK', 'TeX Gyre Adventor', Helvetica, Arial, sans-serif;
 	--font-heading: 'LEMON MILK', 'TeX Gyre Adventor', Helvetica, Arial, sans-serif;
 	--font-button: 'LEMON MILK', 'TeX Gyre Adventor', Helvetica, Arial, sans-serif;
+	--font-small: 'Altone', 'TeX Gyre Adventor', Helvetica, Arial, sans-serif;
 	--font-brand: 'Archivo', Helvetica, Arial, sans-serif;
 	--max-width: 1120px;
 	--gutter: 24px;
@@ -332,12 +341,32 @@ button {
 	border-width: 3px;
 }
 
-/* Small dates and supporting text use the Light face. */
+/* Small dates and supporting text use Altone Regular. */
+.muted,
+.intro,
+.tagline,
+.eyebrow,
+.tag,
+label,
+small,
+.news p,
+.work-copy p,
+.event-copy p,
+.project-copy .muted,
+header,
+footer,
+button,
+input,
+select,
+textarea {
+	font-family: var(--font-small);
+}
+
 .muted,
 .intro,
 .tagline,
 .eyebrow {
-	font-weight: 300;
+	font-weight: 400;
 }
 
 .muted {
