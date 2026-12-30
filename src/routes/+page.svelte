@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import Photo from '#lib/components/Photo.svelte';
 	import { events } from '#lib/data/events.js';
+	import { projects } from '#lib/data/projects.js';
 
 	let { data } = $props();
 	let logoElement;
@@ -45,6 +46,7 @@
 		{ ...find('exhibition'), category: 'Exhibition' }
 	];
 
+	const featuredProjects = projects.slice(0, 4);
 	const latestNews = $derived(data.latestNews);
 </script>
 
@@ -69,31 +71,47 @@
 	</div>
 
 <section class="hero">
-	<p class="eyebrow">Stockholm · Culture · Community</p>
+	<p class="eyebrow">Beit Kultur · Stockholm</p>
 	<div class="brand" style={brandWidth ? `--brand-width: ${brandWidth}px` : undefined}>
 		<h1 class="big-logo" bind:this={logoElement}><span>BEIT</span><span>KULTUR</span></h1>
-		<p class="tagline">
-			A non-profit cultural association creating space for diverse voices through the arts.
-		</p>
 	</div>
-	<div class="buttons">
-		<a href="/donate" class="button donate">Donate</a>
-		<a href="/get-involved" class="button button-second">Get involved</a>
+	<div class="hero-bottom">
+		<p class="tagline">A non-profit community that makes culture.</p>
+		<div class="buttons">
+			<a href="/donate" class="button donate">Donate</a>
+			<a href="/get-involved" class="button button-second">Get involved</a>
+		</div>
 	</div>
-	<nav class="hero-index" aria-label="Explore Beit Kultur">
-		<a href="#who-we-are">About us</a>
-		<a href="#next-events">Events</a>
-		<a href="#latest-news">News</a>
-	</nav>
 </section>
 
-<section class="box who" aria-labelledby="who-we-are">
-	<h2 id="who-we-are">Who we are</h2>
+<section class="work-section" aria-labelledby="featured-work-heading">
+	<div class="section-heading">
+		<h2 id="featured-work-heading">Featured work</h2>
+		<a href="/projects" class="section-link">View all projects</a>
+	</div>
+	<ul class="work-grid">
+		{#each featuredProjects as project}
+			<li class="work-card">
+				<a href="/projects">
+					<div class="work-media">
+						<Photo file={project.poster} ratio="4 / 3" />
+						<span class="view-work">View project</span>
+					</div>
+					<div class="work-copy">
+						<h3>{project.title}</h3>
+						<p>{project.artForm} · {project.year}</p>
+					</div>
+				</a>
+			</li>
+		{/each}
+	</ul>
+</section>
+
+<section class="box who" id="who-we-are" aria-labelledby="who-we-are-heading">
+	<h2 id="who-we-are-heading">Who we are</h2>
 	<div class="who-copy">
 		<p class="who-lead">A space for diverse voices.</p>
-		<p>
-			Beit Kultur is a grassroots, non-profit cultural association in Stockholm, run by volunteers.
-		</p>
+		<p>Beit Kultur is a grassroots, non-profit cultural association in Stockholm, run by volunteers.</p>
 		<p>We create culture together: live sets, poetry, film and visual art.</p>
 		<p>Everyone is welcome: artists, audiences of all ages, volunteers and partners.</p>
 		<p><strong>This is Beit Kultur.</strong></p>
@@ -102,28 +120,33 @@
 </section>
 
 <section id="next-events" class="home-section" aria-labelledby="next-events-heading">
-	<h2 id="next-events-heading">Next events</h2>
-	<ul class="cards">
+	<div class="section-heading">
+		<h2 id="next-events-heading">Next events</h2>
+		<a href="/events" class="section-link">See all events</a>
+	</div>
+	<ul class="event-grid">
 		{#each nextEvents as event}
-			<li class="card">
-				<div class="card-image">
-					<Photo file={event.image} objectPosition={event.objectPosition} />
-				</div>
-				<div class="card-body">
-					<p class="muted">{event.day} {event.month} · {event.category}</p>
-					<h3>{event.title}</h3>
-					<a href="/events/{event.slug}" class="link">
-						Read more<span class="visually-hidden"> about {event.title}</span>
-					</a>
-				</div>
+			<li class="event-card">
+				<a href="/events/{event.slug}">
+					<div class="event-media">
+						<Photo file={event.image} ratio="4 / 3" />
+					</div>
+					<div class="event-copy">
+						<p>{event.day} {event.month} · {event.category}</p>
+						<h3>{event.title}</h3>
+						<span class="view-work">Read more</span>
+					</div>
+				</a>
 			</li>
 		{/each}
 	</ul>
-	<a href="/events" class="link">See all events</a>
 </section>
 
 <section id="latest-news" class="home-section" aria-labelledby="latest-news-heading">
-	<h2 id="latest-news-heading">Latest news</h2>
+	<div class="section-heading">
+		<h2 id="latest-news-heading">Latest news</h2>
+		<a href="/news" class="section-link">All news</a>
+	</div>
 	<ul class="news">
 		{#each latestNews as post}
 			<li>
@@ -132,7 +155,6 @@
 			</li>
 		{/each}
 	</ul>
-	<a href="/news" class="link">All news</a>
 </section>
 </div>
 
@@ -178,24 +200,13 @@
 		margin-bottom: 2rem;
 	}
 
-	.hero-index {
+	.hero-bottom {
 		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem 2rem;
-		margin-top: 2rem;
+		align-items: end;
+		justify-content: space-between;
+		gap: 2rem;
+		padding-top: 1.25rem;
 		border-top: 1px solid var(--card-border);
-	}
-
-	.hero-index a {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.5rem;
-		min-height: 44px;
-		text-decoration: none;
-	}
-
-	.hero-index a:hover {
-		text-decoration: underline;
 	}
 
 	.eyebrow {
@@ -222,16 +233,14 @@
 	.brand {
 		width: var(--brand-width, max-content);
 		max-width: 100%;
-		margin-bottom: 1.5rem;
+		margin-bottom: 1.25rem;
 	}
 
 	.tagline {
-		width: 100%;
-		max-width: none;
-		font-size: clamp(0.875rem, 2vw, 1.125rem);
-		font-weight: 600;
-		line-height: 1.4;
-		text-align: left;
+		max-width: 14ch;
+		font-size: clamp(1.25rem, 2.5vw, 2rem);
+		font-weight: 800;
+		line-height: 1.15;
 		margin: 0;
 	}
 
@@ -284,10 +293,24 @@
 		outline-color: var(--lime);
 	}
 
-	.home-section > h2,
-	.who > h2 {
+	.section-heading {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1rem;
 		padding-bottom: 0.75rem;
 		border-bottom: 1px solid var(--card-border);
+	}
+
+	.section-heading h2 {
+		margin: 0;
+	}
+
+	.section-link {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		white-space: nowrap;
 	}
 
 	.link {
@@ -296,47 +319,73 @@
 		min-height: 44px;
 	}
 
-	.cards {
+	.work-grid,
+	.event-grid {
 		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: 1.5rem;
 		list-style: none;
-		margin: 0 0 1.5rem;
+		margin: 1.5rem 0 0;
 		padding: 0;
 	}
 
-	.card-body {
-		padding: 1.25rem;
+	.work-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 2.5rem 1.5rem;
 	}
 
-	.card-image {
+	.event-grid {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 1.5rem;
+	}
+
+	.work-card a,
+	.event-card a {
+		display: block;
+		text-decoration: none;
+	}
+
+	.work-media,
+	.event-media {
 		position: relative;
 		overflow: hidden;
 		background: var(--text);
 	}
 
-	.card-image :global(img),
-	.card-image :global(.placeholder) {
+	.work-media :global(img),
+	.work-media :global(.placeholder),
+	.event-media :global(img),
+	.event-media :global(.placeholder) {
 		transition: transform 250ms ease;
 	}
 
-	.card:hover .card-image :global(img) {
+	.work-card a:hover .work-media :global(img),
+	.event-card a:hover .event-media :global(img) {
 		transform: scale(1.025);
 	}
 
-	.card-body p {
-		margin-bottom: 0.5rem;
+	.work-copy,
+	.event-copy {
+		padding-top: 0.9rem;
 	}
 
-	.card-body .muted {
+	.work-copy h3,
+	.event-copy h3 {
+		margin-bottom: 0.35rem;
+	}
+
+	.work-copy p,
+	.event-copy p {
+		margin-bottom: 0.5rem;
 		font-size: 0.875rem;
 		font-weight: 700;
-		letter-spacing: 0.04em;
 		text-transform: uppercase;
 	}
 
-	.card h3 {
-		letter-spacing: -0.025em;
+	.view-work {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
 	}
 
 	.news {
@@ -370,7 +419,13 @@
 	}
 
 	@media (max-width: 800px) {
-		.cards {
+		.hero-bottom {
+			align-items: flex-start;
+			flex-direction: column;
+		}
+
+		.work-grid,
+		.event-grid {
 			grid-template-columns: 1fr;
 		}
 
@@ -395,8 +450,8 @@
 			text-align: center;
 		}
 
-		.hero-index {
-			gap: 0.25rem 1rem;
+		.section-heading {
+			align-items: flex-end;
 		}
 
 		.news li {
@@ -406,12 +461,15 @@
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.card-image :global(img),
-		.card-image :global(.placeholder) {
+		.work-media :global(img),
+		.work-media :global(.placeholder),
+		.event-media :global(img),
+		.event-media :global(.placeholder) {
 			transition: none;
 		}
 
-		.card:hover .card-image :global(img) {
+		.work-card a:hover .work-media :global(img),
+		.event-card a:hover .event-media :global(img) {
 			transform: none;
 		}
 	}

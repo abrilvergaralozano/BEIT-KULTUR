@@ -17,6 +17,8 @@ copy and should be reviewed before a public launch.
   list.
 - Volunteers can sign in, publish an article, and sign out. Only a signed-in volunteer can publish.
 - Admins can review volunteer requests and create a volunteer login after approval.
+- Admins can invite approved volunteers to an event. Resend emails each volunteer a private Yes/No
+  reply link, and the admin page tracks responses and delivery failures.
 - Prospective volunteers can send an application with their background, motivation, skills and
   preferred involvement level. Applications are reviewed by an admin before a login is created.
 - Artists can send an inquiry with information about themselves, their work and optional portfolio
@@ -31,7 +33,7 @@ copy and should be reviewed before a public launch.
 - The site has responsive layouts, an Easy read control, and event-category filters.
 - The Events page fetches and displays Stockholm forecast data from SMHI.
 - Donation forms are test interfaces. They do not process real payments. Contact forms save
-  messages to Neon; they do not send email.
+  messages to Neon. Volunteer event invitations are sent using Resend.
 
 ## Run locally
 
@@ -50,6 +52,12 @@ contact-message tables without changing existing posts. Copy the Neon connection
 For an existing database, also run
 `database/migrations/20261103_add_artist_reply_tracking.sql` to track which artist inquiries have
 received a reply.
+Run `database/migrations/20261103_add_volunteer_event_invitations.sql` to add event invitations and
+volunteer replies.
+
+Create a Resend account, verify the sender email address, and add `RESEND_API_KEY` and
+`RESEND_FROM_EMAIL` to `.env`. These settings let admins send event invitations from the admin page.
+Add the same settings to Vercel for the deployed site. Never commit or share the API key.
 
 Create a Gemini API key in [Google AI Studio](https://aistudio.google.com/apikey) and add it as
 `GEMINI_API_KEY` in `.env`. The AI summary helper is available only to signed-in volunteers. Draft

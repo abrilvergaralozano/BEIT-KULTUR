@@ -37,6 +37,23 @@ export async function getVolunteerMessages() {
 	`;
 }
 
+export async function getApprovedVolunteers() {
+	const sql = getSql();
+	return sql`
+		SELECT id, name, email
+		FROM (
+			SELECT DISTINCT ON (lower(email)) id, name, email, created_at
+			FROM contact_messages
+			WHERE topic = ${VOLUNTEER_TOPIC}
+				AND status = 'approved'
+				AND email IS NOT NULL
+				AND email <> ''
+			ORDER BY lower(email), created_at DESC
+		) AS volunteers
+		ORDER BY name
+	`;
+}
+
 export async function getArtistMessages() {
 	const sql = getSql();
 	return sql`

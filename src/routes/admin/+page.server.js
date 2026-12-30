@@ -8,6 +8,12 @@ import {
 	updateVolunteerMessageStatus
 } from '#lib/server/contact-messages.js';
 import { isDatabaseConfigured } from '#lib/server/db.js';
+import {
+	createVolunteerEvent,
+	getVolunteerEvents,
+	isEmailConfigured,
+	retryFailedVolunteerInvitations
+} from '#lib/server/volunteer-events.js';
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const USERNAME_PATTERN = /^[a-z0-9][a-z0-9._-]{2,39}$/;
@@ -26,12 +32,13 @@ export async function load({ cookies }) {
 	if (!user) redirect(303, '/login');
 	if (user.role !== 'admin') error(403, 'Only admins can review volunteer requests.');
 
-	const [messages, artistMessages] = await Promise.all([
+	const [messages, artistMessages, volunteerEvents] = await Promise.all([
 		getVolunteerMessages(),
-		getArtistMessages()
+		getArtistMessages(),
+		getVolunteerEvents()
 	]);
 
-	return { messages, artistMessages };
+	return { messages, artistMessages, volunteerEvents, emailConfigured: isEmailConfigured() };
 }
 
 export const actions = {
@@ -133,5 +140,82 @@ export const actions = {
 		}
 
 		return { success: `Volunteer login created for ${result.username}.` };
+	},
+
+	createEvent: async ({ request, cookies, url }) => {
+		if (!await requireAdmin(cookies)) {
+			return fail(401, { error: 'Sign in as an admin to contact volunteers.' });
+		}
+		if (!isEmailConfigured()) {
+			return fail(503, {
+				eventError: 'Add RESEND_API_KEY and RESEND_FROM_EMAIL to the environment before sending invitations.'
+			});
+		}
+
+		const formData = await request.formData();
+		const values = {
+			title: String(formData.get('title') ?? '').trim(),
+			eventDate: String(formData.get('eventDate') ?? ''),
+			location: String(formData.get('location') ?? '').trim(),
+			message: String(formData.get('message') ?? '').trim()
+		};
+		const validDate =
+			/^\d{4}-\d{2}-\d{2}$/.test(values.eventDate) &&
+			!Number.isNaN(Date.parse(`${values.eventDate}T00:00:00Z`)) &&
+			new Date(`${values.eventDate}T00:00:00Z`).toISOString().slice(0, 10) === values.eventDate;
+
+		if (
+			!values.title ||
+			values.title.length > 160 ||
+			!validDate ||
+			values.location.length > 160 ||
+			!values.message ||
+			values.message.length > 2000
+		) {
+			return fail(400, {
+				eventError: 'Enter an event name, a valid date, and a message. Keep the name to 160 characters and the message to 2,000.',
+				eventForm: values
+			});
+		}
+
+		const result = await createVolunteerEvent({
+			title: values.title,
+			eventDate: values.eventDate,
+			location: values.location,
+			message: values.message,
+			origin: url.origin
+		});
+		if (!result.created) {
+			return fail(400, {
+				eventError: 'Approve at least one volunteer request before sending an event invitation.',
+				eventForm: values
+			});
+		}
+
+		return {
+			eventResult: `Created “${values.title}” and sent ${result.sent} of ${result.total} invitations.${result.failed ? ` ${result.failed} failed; use Retry failed emails below.` : ''}`
+		};
+	},
+
+	retryEventInvitations: async ({ request, cookies, url }) => {
+		if (!await requireAdmin(cookies)) {
+			return fail(401, { error: 'Sign in as an admin to retry volunteer invitations.' });
+		}
+		if (!isEmailConfigured()) {
+			return fail(503, {
+				eventError: 'Add RESEND_API_KEY and RESEND_FROM_EMAIL to the environment before sending invitations.'
+			});
+		}
+
+		const formData = await request.formData();
+		const eventId = String(formData.get('eventId') ?? '');
+		if (!UUID_PATTERN.test(eventId)) {
+			return fail(400, { eventError: 'Choose a valid event.' });
+		}
+
+		const result = await retryFailedVolunteerInvitations(eventId, url.origin);
+		return {
+			eventResult: `Retried ${result.total} failed email${result.total === 1 ? '' : 's'}: ${result.sent} sent, ${result.failed} still failed.`
+		};
 	}
 };

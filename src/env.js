@@ -9,6 +9,14 @@ export const variables = defineEnvVars({
 		description: 'Private Google Gemini API key for the volunteer post-summary helper.',
 		schema: (value) => value || undefined
 	},
+	RESEND_API_KEY: {
+		description: 'Private Resend API key for sending volunteer event invitations.',
+		schema: (value) => value || undefined
+	},
+	RESEND_FROM_EMAIL: {
+		description: 'Verified sender email address used for volunteer event invitations.',
+		schema: (value) => value || undefined
+	},
 	VOLUNTEER_USERNAME: {
 		description: 'Initial volunteer username used to create the first volunteer account.',
 		schema: (value) => value || undefined
